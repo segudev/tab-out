@@ -34,9 +34,9 @@ let openTabs = [];
  */
 async function fetchOpenTabs() {
   try {
-    const extensionId = chrome.runtime.id;
-    // The new URL for this page is now index.html (not newtab.html)
-    const newtabUrl = `chrome-extension://${extensionId}/index.html`;
+    // The new URL for this page — uses runtime.getURL() for cross-browser support
+    // (returns chrome-extension://… on Chrome, moz-extension://… on Firefox)
+    const newtabUrl = chrome.runtime.getURL('index.html');
 
     const tabs = await chrome.tabs.query({});
     openTabs = tabs.map(t => ({
@@ -46,7 +46,7 @@ async function fetchOpenTabs() {
       windowId: t.windowId,
       active:   t.active,
       // Flag Tab Out's own pages so we can detect duplicate new tabs
-      isTabOut: t.url === newtabUrl || t.url === 'chrome://newtab/',
+      isTabOut: t.url === newtabUrl || t.url === 'chrome://newtab/' || t.url === 'about:newtab',
     }));
   } catch {
     // chrome.tabs API unavailable (shouldn't happen in an extension page)
@@ -175,13 +175,12 @@ async function closeDuplicateTabs(urls, keepOne = true) {
  * Closes all duplicate Tab Out new-tab pages except the current one.
  */
 async function closeTabOutDupes() {
-  const extensionId = chrome.runtime.id;
-  const newtabUrl = `chrome-extension://${extensionId}/index.html`;
+  const newtabUrl = chrome.runtime.getURL('index.html');
 
   const allTabs = await chrome.tabs.query({});
   const currentWindow = await chrome.windows.getCurrent();
   const tabOutTabs = allTabs.filter(t =>
-    t.url === newtabUrl || t.url === 'chrome://newtab/'
+    t.url === newtabUrl || t.url === 'chrome://newtab/' || t.url === 'about:newtab'
   );
 
   if (tabOutTabs.length <= 1) return;
@@ -725,6 +724,7 @@ function getRealTabs() {
     return (
       !url.startsWith('chrome://') &&
       !url.startsWith('chrome-extension://') &&
+      !url.startsWith('moz-extension://') &&
       !url.startsWith('about:') &&
       !url.startsWith('edge://') &&
       !url.startsWith('brave://')
@@ -1415,7 +1415,7 @@ document.addEventListener('click', async (e) => {
   // ---- Close ALL open tabs ----
   if (action === 'close-all-open-tabs') {
     const allUrls = openTabs
-      .filter(t => t.url && !t.url.startsWith('chrome') && !t.url.startsWith('about:'))
+      .filter(t => t.url && !t.url.startsWith('chrome') && !t.url.startsWith('moz-extension://') && !t.url.startsWith('about:'))
       .map(t => t.url);
     await closeTabsByUrls(allUrls);
     playCloseSound();

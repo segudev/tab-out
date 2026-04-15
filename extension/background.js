@@ -31,6 +31,7 @@ async function updateBadge() {
       return (
         !url.startsWith('chrome://') &&
         !url.startsWith('chrome-extension://') &&
+        !url.startsWith('moz-extension://') &&
         !url.startsWith('about:') &&
         !url.startsWith('edge://') &&
         !url.startsWith('brave://')

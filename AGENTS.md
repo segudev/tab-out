@@ -19,7 +19,7 @@ Before doing anything technical, tell the user what they're about to get:
 > - **Save for later** bookmark individual tabs to a checklist before closing them
 > - **100% local** no server, no accounts, no data sent anywhere
 >
-> It's just a Chrome extension. Setup takes about 1 minute.
+> It works on both Chrome and Firefox. Setup takes about 1 minute.
 
 ---
 
@@ -32,9 +32,9 @@ cd tab-out
 
 ---
 
-## Step 2 -- Install the Chrome extension
+## Step 2 -- Install the extension
 
-This is the one step that requires manual action from the user. Make it as easy as possible.
+This is the one step that requires manual action from the user. Make it as easy as possible. Detect which browser they're using and show the right instructions.
 
 **First**, print the full path to the `extension/` folder:
 ```bash
@@ -45,6 +45,8 @@ echo "Extension folder: $(cd extension && pwd)"
 - macOS: `cd extension && pwd | pbcopy && echo "Path copied to clipboard"`
 - Linux: `cd extension && pwd | xclip -selection clipboard 2>/dev/null || echo "Path: $(pwd)"`
 - Windows: `cd extension && echo %CD% | clip`
+
+### Chrome
 
 **Then**, open the extensions page:
 ```bash
@@ -61,6 +63,23 @@ open "chrome://extensions"
 > 4. Click **"Select"** or **"Open"** and the extension will install.
 >
 > You should see "Tab Out" appear in your extensions list.
+
+### Firefox
+
+**Then**, open the debugging page:
+```bash
+open "about:debugging#/runtime/this-firefox"
+```
+
+**Then**, walk the user through it step by step:
+
+> I've copied the extension folder path to your clipboard. Now:
+>
+> 1. You should see Firefox's debugging page. Click **"Load Temporary Add-on"**.
+> 2. A file picker will open. Navigate to the extension folder and select **`manifest.json`**.
+> 3. Tab Out will appear in the Temporary Extensions list.
+>
+> **Note:** Temporary add-ons are removed when Firefox closes. For permanent installation, the extension needs to be signed via [addons.mozilla.org](https://addons.mozilla.org).
 
 **Also**, open the file browser directly to the extension folder as a fallback:
 - macOS: `open extension/`
@@ -90,7 +109,7 @@ Once the extension is loaded:
 
 ## Key Facts
 
-- Tab Out is a pure Chrome extension. No server, no Node.js, no npm.
+- Tab Out works on both Chrome and Firefox. No server, no Node.js, no npm.
 - Saved tabs are stored in `chrome.storage.local` (persists across sessions).
 - 100% local. No data is sent to any external service.
-- To update: `cd tab-out && git pull`, then reload the extension in `chrome://extensions`.
+- To update: `cd tab-out && git pull`, then reload the extension in `chrome://extensions` (Chrome) or `about:debugging` (Firefox).
